@@ -40,7 +40,7 @@ I was one of five on the team. These are the pieces I built, taken from my own c
   no invented Highway Code rule numbers (15). The results show in a side-by-side panel ("Compare examiner models" on the lesson summary,
   [`apps/web/src/app/Hud.tsx`](apps/web/src/app/Hud.tsx)) and on a standalone `/referee` demo page with a sample drive
   ([`apps/web/src/referee/Referee.tsx`](apps/web/src/referee/Referee.tsx)). Tests are in [`apps/server/test/referee.test.ts`](apps/server/test/referee.test.ts).
-  The same commit capped the Highway Code lookup at 4 s and cached it, so a slow embeddings call can't hold up a debrief.
+  The same commit capped the Highway Code lookup at 4 s and cached it, so a slow embeddings call can't hold up a debrief (measured during the hackathon: the referee went from about 22 s to 7.8 s).
 - **Phone fault buzz and report card.** The phone vibrates and shows a banner on each fault (longer and red for serious ones), then shows a
   PASS/FAIL report card after the debrief ([`apps/web/src/phone/PhonePage.tsx`](apps/web/src/phone/PhonePage.tsx),
   relay messages in [`apps/server/src/relay.ts`](apps/server/src/relay.ts)).
@@ -77,7 +77,7 @@ pnpm --filter @lplate/web dev                   # game on http://localhost:5173 
 Open <http://localhost:5173/?route=goodmayes> to jump straight into the Goodmayes test route.
 Without a Nebius key the game still runs: Sam is silent and the debrief is rule-based (`source: "offline"`).
 
-For a phone on another network, run `pnpm tunnel` (ngrok on :5173) or set `PUBLIC_URL`. On the same Wi-Fi the QR code uses the laptop's LAN address.
+For a phone on another network, run `pnpm tunnel` (a free Pinggy HTTPS tunnel over SSH to :5173 that the QR code picks up; ngrok is still available as `pnpm tunnel:ngrok`) or set `PUBLIC_URL`. On the same Wi-Fi the QR code uses the laptop's LAN address.
 
 ### Environment
 
