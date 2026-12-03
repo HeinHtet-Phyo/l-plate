@@ -29,6 +29,39 @@ retrieved from `Qwen/Qwen3-Embedding-8B` embeddings.
 - **Brief and demo plan:** [`docs/PROJECT.md`](docs/PROJECT.md). **Who does what:** [`TEAM-PLAN.md`](TEAM-PLAN.md). **Live status:** [`HANDOFF.md`](HANDOFF.md).
 - **Where the models struggle:** [`docs/MODEL-NOTES.md`](docs/MODEL-NOTES.md) and [`docs/MODEL_FAILURES.md`](docs/MODEL_FAILURES.md).
 
+## My part (@HeinHtet-Phyo)
+
+I was one of five on the team. These are the pieces I built, taken from my own commits:
+
+- **Model referee.** [`POST /api/referee`](apps/server/src/index.ts) ([`apps/server/src/referee.ts`](apps/server/src/referee.ts)) sends the same drive log to
+  **3 examiner models in parallel** by default (`deepseek-ai/DeepSeek-V4.1-Flash-1017`, `Qwen/Qwen3-235B-A22B-Instruct-2507`, `moonshotai/Kimi-K3`;
+  up to 4 through the request or `NEBIUS_REFEREE_MODELS`). Each raw debrief gets **5 checks**, scored out of 100: valid JSON (30), verdict matches
+  the DVSA rule-based verdict (30), verdict consistent with the model's own faults (15), fault count matches the log (10, or 5 if off by one) and
+  no invented Highway Code rule numbers (15). The results show in a side-by-side panel ("Compare examiner models" on the lesson summary,
+  [`apps/web/src/app/Hud.tsx`](apps/web/src/app/Hud.tsx)) and on a standalone `/referee` demo page with a sample drive
+  ([`apps/web/src/referee/Referee.tsx`](apps/web/src/referee/Referee.tsx)). Tests are in [`apps/server/test/referee.test.ts`](apps/server/test/referee.test.ts).
+  The same commit capped the Highway Code lookup at 4 s and cached it, so a slow embeddings call can't hold up a debrief.
+- **Phone fault buzz and report card.** The phone vibrates and shows a banner on each fault (longer and red for serious ones), then shows a
+  PASS/FAIL report card after the debrief ([`apps/web/src/phone/PhonePage.tsx`](apps/web/src/phone/PhonePage.tsx),
+  relay messages in [`apps/server/src/relay.ts`](apps/server/src/relay.ts)).
+- **Phone controller.** Tilt steering, analogue pedals, stalks and handbrake ([`apps/web/src/phone/PhonePage.tsx`](apps/web/src/phone/PhonePage.tsx),
+  [`apps/web/src/phone/link.ts`](apps/web/src/phone/link.ts), [`apps/web/src/phone/phone.css`](apps/web/src/phone/phone.css)).
+- **3D cabin.** Interior, instrument cluster, sat-nav screen, mirrors and windscreen rain ([`apps/web/src/render/cabin/`](apps/web/src/render/cabin/):
+  [`interior.ts`](apps/web/src/render/cabin/interior.ts), [`cluster.ts`](apps/web/src/render/cabin/cluster.ts), [`satnav.ts`](apps/web/src/render/cabin/satnav.ts),
+  [`mirrors.ts`](apps/web/src/render/cabin/mirrors.ts), [`rain.ts`](apps/web/src/render/cabin/rain.ts)).
+- **Elephant & Castle Gaussian-splat street.** A Spark splat loader that replaces the OSM city once the splat loads and falls back to the city
+  if it's missing ([`apps/web/src/app/splat.ts`](apps/web/src/app/splat.ts), scene in
+  [`apps/web/public/splats/elephant-splat/`](apps/web/public/splats/elephant-splat/), Panoramax imagery, CC BY-SA 4.0). It comes with a sat-nav
+  route (Westminster Bridge Rd → London Rd → Elephant & Castle, [`apps/web/src/routes/splat-routes.json`](apps/web/src/routes/splat-routes.json))
+  and an OSM street map on the in-car sat nav ([`apps/web/src/render/cabin/satnav.ts`](apps/web/src/render/cabin/satnav.ts)).
+- **Nebius reasoning-effort option.** An optional `NEBIUS_REASONING_EFFORT` setting, sent as `reasoning_effort` on chat calls, so reasoning
+  models such as DeepSeek V4.1 Flash don't spend short replies thinking ([`apps/server/src/nebius.ts`](apps/server/src/nebius.ts),
+  [`apps/server/.env.example`](apps/server/.env.example)).
+- **QR/IPv6 and phone HTTPS fixes.** The QR code works on IPv6-only Wi-Fi: `lanUrls()` prefers a private IPv4 address, otherwise a global IPv6
+  one, and skips the 192.0.0.x CLAT address ([`apps/server/src/index.ts`](apps/server/src/index.ts)). `pnpm dev:phone` serves HTTPS with a
+  self-signed certificate so iOS allows tilt ([`apps/web/vite.config.ts`](apps/web/vite.config.ts)). I also added a `pnpm tunnel` that needs no ngrok
+  (a Pinggy tunnel over SSH that the QR code picks up, [`scripts/tunnel.ts`](scripts/tunnel.ts)).
+
 ## Quick start
 
 Needs Node 22.18 or newer (for TypeScript type stripping) and pnpm (via corepack).
